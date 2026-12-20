@@ -21,7 +21,7 @@ Visit http://localhost:8000. All application code is vanilla HTML, CSS and JavaS
 - 50,000 initial synthetic records; 5 new records every 200 ms (25/sec).
 - Permanent 60-node pool, fixed 30 px height, rAF rendering and full-height spacer.
 - Live level filter, literal keyword search with match counts and highlighting, next/previous match, pause/resume, sticky scrolling, jump latest and error-rate sparkline.
-- Bounded retention: latest 100,000 logs retained; oldest records evicted.
+- Bounded retention: at most 100,000 logs; once full, evict oldest records in 1,000-record chunks to amortize expensive index rebuilds. The visible anchor and exact intra-row offset are preserved where possible.
 
 ### Technical answers
 1. `Engine.range()` returns a visible slice bounded by CAP=60. `render()` reuses the same 60 .log-row nodes and translates them to the start offset; it never creates another row. Unused nodes are hidden. The viewport height is capped to maintain the visible coverage even with normal zoom.
