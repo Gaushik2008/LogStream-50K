@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id),view=$('viewport'),rows=$('rows'),spacer=$('spacer'),logs=Generator.initial(),pool=[];
 const errors=[];
-function spark(){const c=$('spark'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#b42318';ctx.beginPath();errors.forEach((n,i)=>{const x=i*4,y=39-n*7;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
+function spark(){const c=$('spark'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#ff9e90';ctx.lineWidth=2;ctx.beginPath();errors.forEach((n,i)=>{const x=i*4,y=39-n*7;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
 let filtered=[],matches=[],re=null,pinned=true,paused=false,scheduled=false,lastTop=0,program=null,selected=-1,interval,filterTimer,received=logs.length;
 const level=()=> $('level').value;
 for(let i=0;i<Engine.CAP;i++){const r=document.createElement('div');r.className='log-row';r.hidden=true;rows.append(r);pool.push(r)}
