@@ -1,0 +1,20 @@
+'use strict';
+const $=id=>document.getElementById(id),view=$('viewport'),rows=$('rows'),spacer=$('spacer'),logs=Generator.initial(),pool=[];
+const errors=[];
+function spark(){const c=$('spark'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#b42318';ctx.beginPath();errors.forEach((n,i)=>{const x=i*4,y=39-n*7;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
+let filtered=[],matches=[],re=null,pinned=true,paused=false,scheduled=false,lastTop=0,program=null,selected=-1,interval,filterTimer;
+const level=()=> $('level').value;
+for(let i=0;i<Engine.CAP;i++){const r=document.createElement('div');r.className='log-row';r.hidden=true;rows.append(r);pool.push(r)}
+function stat(id,n,label){const node=$(id),s=document.createElement('small');s.textContent=label;node.replaceChildren(document.createTextNode(n.toLocaleString()),s)}
+function scrollTo(y){view.scrollTop=y;program=view.scrollTop;lastTop=program}
+function bottom(){scrollTo(Math.max(0,spacer.offsetHeight-view.clientHeight))}
+function append(log){if(level()!=='ALL'&&log.level!==level())return;const i=filtered.length;filtered.push(log);if(re&&re.test(log.time+'  '+log.level.padEnd(5)+'  #'+log.id+'  '+log.text))matches.push(i)}
+function rebuild(){selected=-1;try{re=Engine.matcher($('search').value,false);$('status').textContent=''}catch(e){re=null;$('status').textContent='Invalid regex: '+e.message}filtered=[];matches=[];for(const l of logs)append(l);spacer.style.height=filtered.length*Engine.ROW+'px';if(pinned)bottom();else scrollTo(0);schedule()}
+function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(render)}}
+function render(){scheduled=false;const {start,end,offset}=Engine.range(view.scrollTop,view.clientHeight,filtered.length);rows.style.transform='translateY('+offset+'px)';for(let j=0;j<pool.length;j++){const r=pool[j],l=filtered[start+j];if(start+j>=end||!l){r.hidden=true;continue}r.hidden=false;r.className='log-row '+l.level;const line=l.time+'  '+l.level.padEnd(5)+'  #'+l.id+'  '+l.text;const m=re?.exec(line);if(m&&m[0].length){const mark=document.createElement('mark');mark.textContent=m[0];r.replaceChildren(document.createTextNode(line.slice(0,m.index)),mark,document.createTextNode(line.slice(m.index+m[0].length)))}else r.textContent=line;r.title=line}stat('total',logs.length,'Total logs');stat('filtered',filtered.length,'Filtered logs');stat('nodes',document.querySelectorAll('.log-row').length,'Allocated log nodes');stat('matches',matches.length,'Search matches');$('latest').hidden=pinned}
+view.addEventListener('scroll',()=>{const t=view.scrollTop;if(program!==null&&Math.abs(t-program)<1){program=null}else{program=null;if(t<lastTop)pinned=false;else if(t+view.clientHeight>=view.scrollHeight-2)pinned=true}lastTop=t;schedule()});
+view.addEventListener('wheel',e=>{if(e.deltaY<0){pinned=false;program=null;schedule()}},{passive:true});$('latest').onclick=()=>{pinned=true;bottom();schedule()};
+function find(d){if(!matches.length){$('status').textContent='No matches';return}pinned=false;selected=Engine.jump(matches,selected<0?Math.floor(view.scrollTop/Engine.ROW)-1:selected,d);scrollTo(selected*Engine.ROW);$('status').textContent='Match '+(matches.indexOf(selected)+1)+' of '+matches.length;schedule()}
+$('next').onclick=()=>find(1);$('previous').onclick=()=>find(-1);$('level').onchange=rebuild;$('search').oninput=()=>{clearTimeout(filterTimer);filterTimer=setTimeout(rebuild,120)};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume stream':'Pause stream';if(paused){clearInterval(interval)}else start()};
+function start(){interval=Generator.stream(batch=>{errors.push(batch.filter(l=>l.level==='ERROR').length);if(errors.length>60)errors.shift();spark();logs.push(...batch);for(const l of batch)append(l);if(logs.length>100000){logs.splice(0,logs.length-100000);rebuild()}else{spacer.style.height=filtered.length*Engine.ROW+'px';if(pinned)bottom();schedule()}})}
+window.addEventListener('resize',()=>{if(pinned)bottom();schedule()});window.addEventListener('beforeunload',()=>{clearInterval(interval);clearTimeout(filterTimer)});rebuild();start();

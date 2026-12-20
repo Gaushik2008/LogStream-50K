@@ -1,0 +1,19 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import time, json
+import os
+base=os.environ.get('BASE_URL','http://127.0.0.1:8000/')
+with sync_playwright() as p:
+ b=p.chromium.launch(args=['--no-sandbox'])
+ for name in ['LogStream-50K']:
+  c=b.new_context(viewport={'width':1280,'height':800});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
+  page.goto(base);print(name, 'loaded',flush=True)
+  if True:
+   page.wait_for_timeout(450);assert page.locator('.log-row').count()==60;assert '50,' in page.locator('#total').inner_text();page.locator('#pause').click();old=page.locator('#total').inner_text();page.wait_for_timeout(400);assert old==page.locator('#total').inner_text()
+   page.locator('#level').select_option('ERROR');page.locator('#search').fill('Database');page.wait_for_timeout(250);page.locator('#next').click();assert 'Match' in page.locator('#status').inner_text();assert page.locator('.log-row').count()==60;page.locator('#previous').click();page.locator('#latest').click();page.locator('#pause').click()
+  assert not errors,errors
+  page.screenshot(path='screenshot.jpg',type='jpeg',quality=65)
+  page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(200);assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),name+' horizontal overflow'
+  assert not errors,errors
+  print(name,'browser smoke PASS',flush=True);c.close()
+ b.close()
