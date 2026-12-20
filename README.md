@@ -6,9 +6,11 @@ Virtualized terminal for simulated streaming logs.
 
 ## Working application
 
+**[Open live demo](https://logstream-50k-psi.vercel.app)**
+
 ![LogStream-50K real Chromium screenshot](screenshot.jpg)
 
-[Passing browser and engine verification run](https://github.com/Gaushik2008/LogStream-50K/actions/runs/50609472888).
+[Passing browser and engine verification run](https://github.com/Gaushik2008/LogStream-50K/actions/runs/50660451182).
 
 ## Run locally
 Open an HTTP server in the repository:
@@ -40,7 +42,7 @@ The public brief mentions a supplied generator but exposes no downloadable start
 | Filtering | Severity, keyword matches and highlights |
 | Optional story | Live error-rate sparkline; measured render duration |
 
-The passing verification run covers engine regressions, simulated DOM interactions, actual Chromium smoke tests and 390px layout overflow checks. See the limitations below for remaining edge cases.
+The passing verification run covers engine regressions, simulated DOM interactions, actual Chromium smoke tests and 390px layout overflow checks. See Limitations for remaining edge cases.
 
 ## Tests
 ```sh
@@ -54,14 +56,14 @@ Expanded engine tests, simulated DOM integration and real Chromium smoke checks 
 Watch the received count advance from 50,000, inspect the 60 allocated rows, click Find database errors, then navigate matches. Scroll upward, pause/resume the stream, and jump back to latest. Observe the measured per-render time, not an advertised FPS.
 
 ## Verified regression coverage
-4,352 scroll ranges, 1,031 binary search and retention anchor positions, simulated DOM 60-node cap and matching workflow.
+4,352 scroll ranges, 1,031 binary search and retention anchor positions, 30,000 stream batches under bounded retention, simulated DOM 60-node cap and matching workflow.
 
 Run the optional DOM integration smoke test with Node.js and jsdom installed in the testing environment: `node dom_smoke.cjs`. This dependency is used only for tests, never by the application.
 
 ## Deployment
-Import this repository into Vercel. Select **Other**, leave build command empty and serve the repository root. No environment variables. Alternatively deploy as any static HTTPS site. Open the deployed URL and manually verify the user stories; add the deployed URL to this README.
+Import this repository into Vercel. Select **Other**, leave build command empty and serve the repository root. No environment variables. Alternatively deploy as any static HTTPS site. Current production URL: [https://logstream-50k-psi.vercel.app](https://logstream-50k-psi.vercel.app). Open it and verify the user stories after each deployment.
 
 ## Submission status
-Source implementation, local tests, Chromium CI and screenshot evidence completed. Live deployment URL is still pending; no claim of final judging readiness. Verify organizer AI-assistance/disclosure rules before submitting. Implementation was AI-assisted.
+Source implementation, local tests, Chromium CI and screenshot evidence completed. Public Vercel application opened successfully in Chromium on 20 December 2026. Live page availability was verified; the detailed browser acceptance suite ran against the candidate source, not every production interaction. Verify organizer AI-assistance/disclosure rules before submitting. Implementation was AI-assisted.
 
 Optional browser smoke script: install Playwright for Python and Chromium in your test environment (not application dependencies), start the local server, and run `python browser_smoke.py`. It captures a screenshot after interaction checks. The script passed in GitHub Actions; local execution requires a supported Chromium installation.
