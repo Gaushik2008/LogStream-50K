@@ -16,6 +16,9 @@ with sync_playwright() as p:
   assert not errors,errors
   page.wait_for_timeout(200);page.screenshot(path='screenshot.jpg',type='jpeg',quality=88,full_page=True)
   page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(200);assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),name+' horizontal overflow'
+  for width,height in [(320,700),(768,1024),(1024,768),(1440,900)]:
+   page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(80);assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),name+' overflow at '+str(width)
+  page.set_viewport_size({'width':390,'height':844});assert page.locator('#viewport').evaluate('(e)=>e.scrollWidth>e.clientWidth');assert page.locator('.log-row').count()==60
   assert not errors,errors
   print(name,'browser smoke PASS',flush=True);c.close()
  b.close()
