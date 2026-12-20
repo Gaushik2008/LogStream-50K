@@ -4,7 +4,13 @@ Virtualized terminal for simulated streaming logs.
 
 [Official challenge brief](https://geekhaven-scriptwars-2026.vercel.app/tasks/logstream-50k)
 
-## Working application\n\n![LogStream-50K real Chromium screenshot](screenshot.jpg)\n\n[Passing browser and engine verification run](https://github.com/Gaushik2008/LogStream-50K/actions/runs/50609267305).\n\n## Run locally
+## Working application
+
+![LogStream-50K real Chromium screenshot](screenshot.jpg)
+
+[Passing browser and engine verification run](https://github.com/Gaushik2008/LogStream-50K/actions/runs/50609472888).
+
+## Run locally
 Open an HTTP server in the repository:
 ```sh
 python3 -m http.server 8000
@@ -23,6 +29,18 @@ Visit http://localhost:8000. All application code is vanilla HTML, CSS and JavaS
 
 ### Limitations
 The public brief mentions a supplied generator but exposes no downloadable starter in the retrieved brief. `generator.js` is an independent synthetic replacement; obtain the official file if organizers require exact generator compatibility. Stream rates are timer-based, and real-browser performance/zoom must be measured before submission. No production service is connected.
+
+## Challenge acceptance evidence
+
+| Area | Implementation |
+|---|---|
+| Stream | 50,000 initial records; nominal 25 records/sec |
+| Virtualization | Fixed pool of exactly 60 log rows; fixed-size spacer math |
+| Navigation | Sticky latest, upward unpin, next/previous search |
+| Filtering | Severity, keyword matches and highlights |
+| Optional story | Live error-rate sparkline; measured render duration |
+
+The passing verification run covers engine regressions, simulated DOM interactions, actual Chromium smoke tests and 390px layout overflow checks. See the limitations below for remaining edge cases.
 
 ## Tests
 ```sh
