@@ -12,7 +12,7 @@ with sync_playwright() as p:
    page.wait_for_timeout(450);assert page.locator('.log-row').count()==60;assert '50,' in page.locator('#total').inner_text();page.locator('#pause').click();old=page.locator('#total').inner_text();page.wait_for_timeout(400);assert old==page.locator('#total').inner_text()
    page.locator('#level').select_option('ERROR');page.locator('#search').fill('Database');page.wait_for_timeout(250);page.locator('#next').click();assert 'Match' in page.locator('#status').inner_text();assert page.locator('.log-row').count()==60;page.locator('#previous').click();page.locator('#latest').click();page.locator('#pause').click()
   assert not errors,errors
-  page.screenshot(path='screenshot.jpg',type='jpeg',quality=65)
+  page.wait_for_timeout(200);page.screenshot(path='screenshot.jpg',type='jpeg',quality=88,full_page=True)
   page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(200);assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),name+' horizontal overflow'
   assert not errors,errors
   print(name,'browser smoke PASS',flush=True);c.close()
